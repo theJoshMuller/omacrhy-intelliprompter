@@ -11,7 +11,7 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: "󰗊"
+    text: ""
     tooltipText: "Intelliprompter · Show or hide script"
     onPressed: button => {
       if (button === Qt.LeftButton) root.bar.shell.toggle(root.moduleName, "{}")
