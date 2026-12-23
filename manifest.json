@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.thejoshmuller.intelliprompter",
+  "name": "Intelliprompter",
+  "version": "0.1.0",
+  "author": "theJoshMuller and mebaww",
+  "license": "MIT",
+  "description": "Floating script, voice follow and talking-point checklist",
+  "kinds": [
+    "overlay"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "overlay": "Teleprompter.qml"
+  }
+}
