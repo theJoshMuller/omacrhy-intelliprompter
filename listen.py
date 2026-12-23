@@ -86,11 +86,83 @@ def chunks(mic):
         yield block
 
 
+CONFIG = Path.home() / ".config/intelliprompter.json"
+KEYS = {"openrouter": "OPENROUTER_API_KEY", "openai": "OPENAI_API_KEY", "jev": "TYPESAFE_API_KEY"}
+DEFAULTS = {"ollama": "d1-omni", "openrouter": "openai/gpt-4o-mini", "openai": "gpt-6-luna", "jev": "jev-latest"}
+
+
+def credential(provider, supplied=""):
+    if provider == "ollama":
+        return
+    name = KEYS[provider]
+    value = supplied
+    if not value:
+        import shutil
+        if shutil.which("secret-tool"):
+            value = subprocess.run(["secret-tool", "lookup", "intelliprompter", provider],
+                                   capture_output=True, text=True, timeout=15).stdout.strip()
+    value = value or os.getenv(name)
+    if not value:
+        raise KeyError(name)
+    os.environ[name] = value
+
+
+def configure(job):
+    from tempfile import NamedTemporaryFile
+    from urllib.error import HTTPError
+    from urllib.parse import urlsplit
+    try:
+        original = CONFIG.read_bytes() if CONFIG.exists() else None
+        cfg = json.loads(original) if original is not None else {}
+        current = cfg.get("provider", "ollama")
+        models = {**DEFAULTS, **cfg.get("models", {})}
+        models[current] = cfg.get("model", models[current])
+        if job["action"] == "load":
+            return dict(provider=current, models=models, url=cfg.get("url", "http://127.0.0.1:11434"))
+        provider = job["provider"]
+        model = job["model"].strip()
+        if provider not in DEFAULTS or not model:
+            return dict(error="Choose a provider and model.")
+        if provider == "ollama":
+            url = job["url"].strip()
+            parts = urlsplit(url)
+            if parts.scheme not in ("http", "https") or not parts.hostname or parts.username is not None:
+                return dict(error="Enter an HTTP or HTTPS server URL.")
+            cfg["url"] = url
+        key = job.get("key", "").strip() if provider in KEYS else ""
+        credential(provider, key)
+        models[provider] = model
+        cfg.update(provider=provider, model=model, models=models)
+        if covered(cfg, "Tickets cost ten dollars.", {0: "Tickets cost $10", 1: "Parking is free"}) != [0]:
+            return dict(error="Model failed the sample. Try another model.")
+        if (CONFIG.read_bytes() if CONFIG.exists() else None) != original:
+            return dict(error="Settings changed. Reopen and retry.")
+        if key:
+            subprocess.run(["secret-tool", "store", "--label=Intelliprompter " + provider, "intelliprompter", provider],
+                           input=key, text=True, capture_output=True, check=True, timeout=30)
+        CONFIG.parent.mkdir(parents=True, exist_ok=True)
+        with NamedTemporaryFile(dir=CONFIG.parent, mode="w", delete=False) as out:
+            json.dump(cfg, out, indent=2)
+        os.replace(out.name, CONFIG)
+        return dict(saved=True, models=models)
+    except KeyError as exc:
+        return dict(error="Enter an API key." if exc.args[0] in KEYS.values() else "Check provider settings or response.")
+    except HTTPError as exc:
+        return dict(error=f"HTTP {exc.code}: check key, model and access.")
+    except (FileNotFoundError, subprocess.SubprocessError):
+        return dict(error="Check secret-tool and unlock your keyring.")
+    except Exception:
+        return dict(error="Check connection, model and settings.")
+
+
 def main():
-    from faster_whisper import WhisperModel
     job = json.loads(input())
-    path = Path.home() / ".config/intelliprompter.json"
-    cfg = json.loads(path.read_text()) if path.exists() else {}
+    if "action" in job:
+        print(json.dumps(configure(job)))
+        return
+    from faster_whisper import WhisperModel
+    cfg = json.loads(CONFIG.read_text()) if CONFIG.exists() else {}
+    credential(cfg.get("provider", "ollama"))
     model = WhisperModel(cfg.get("whisper", "base"), device="cpu", compute_type="int8", cpu_threads=4)
     pending = dict(enumerate(job["lines"]))
     for i in job["done"]:

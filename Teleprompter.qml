@@ -14,7 +14,7 @@ Item {
 
   property var shell: null
   property var manifest: null
-  readonly property string pluginVersion: (manifest && manifest.version) ? String(manifest.version) : "0.1.1"
+  readonly property string pluginVersion: (manifest && manifest.version) ? String(manifest.version) : "0.1.2"
   // Bumped when a setting's default changes so older state files can migrate.
   readonly property int settingsSchemaVersion: 2
 
@@ -79,8 +79,7 @@ Item {
   readonly property int topPad: 12
   readonly property int stageW: (dragWindow.visible && dragWindow.stageWidth > 0) ? dragWindow.stageWidth : (activeScreen ? activeScreen.width : 1366)
   readonly property int stageH: (dragWindow.visible && dragWindow.stageHeight > 0) ? dragWindow.stageHeight : (activeScreen ? activeScreen.height : 768)
-  readonly property int multiScreenExtraHeight: Quickshell.screens.length > 1 ? 28 : 0
-  readonly property int settingsExtraHeight: (!root.editing && root.settingsOpen) ? (96 + multiScreenExtraHeight) : 0
+  readonly property int settingsExtraHeight: (!root.editing && root.settingsOpen) ? (settingsDrawer.implicitHeight + 16) : 0
 
   property int cardW: {
     const availW = Math.max(240, stageW - edgePad * 2)
@@ -1134,7 +1133,7 @@ Item {
 
     WlrLayershell.namespace: root.mappedNamespace
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: root.editing ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: (root.editing || root.settingsOpen) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
 
@@ -1219,7 +1218,7 @@ Item {
           fontSize: 12
           label: "Settings"
           active: root.settingsOpen
-          onClicked: root.settingsOpen = !root.settingsOpen
+          onClicked: { root.stopPlayback(); root.settingsOpen = !root.settingsOpen }
         }
 
         ControlButton {
@@ -1425,6 +1424,7 @@ Item {
 
       SettingsDrawer {
         id: settingsDrawer
+        voiceCommand: listener.command
         visible: !root.editing && root.settingsOpen
         anchors.top: progressTrack.bottom
         anchors.topMargin: 6

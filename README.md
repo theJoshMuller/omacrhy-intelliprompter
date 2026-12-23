@@ -14,7 +14,9 @@ Pause stops capture and retains checks. Reset or switch modes to start over. Rev
 
 Install `uv` and PipeWire (`pw-record`). Run `ollama pull d1-omni` with an Ollama server supporting `/v1/systemone`. Verify with `python check.py` (optional server URL argument). The first Listen downloads Python dependencies and Whisper base. Wait for **Mic** before speaking. English, CPU int8, 2.5-second blocks. Audio stays in RAM on this machine. After provisioning, localhost Ollama needs no account. Use short lines: Follow looks ahead three cues and resets its context after advancing. Split words at block boundaries may be missed.
 
-Optional `~/.config/intelliprompter.json` (choose one):
+In **Settings**, choose Ollama, OpenRouter, OpenAI or Jev. Edit the model ID and server URL or paste your API key. **Test & save** sends a short synthetic sample (may incur a charge), never your mic or script. Only a passing result changes the provider. Use Follow or List → Listen. Keys go to the desktop keyring via `secret-tool` (Arch: `libsecret`); leave blank to reuse a saved key or environment variable.
+
+Optional manual configuration in `~/.config/intelliprompter.json` (choose one):
 
 ```json
 {"provider":"ollama","url":"http://127.0.0.1:11434","model":"d1-omni","threshold":0.8,"whisper":"base"}
@@ -25,7 +27,7 @@ Optional `~/.config/intelliprompter.json` (choose one):
 - `{"provider":"openrouter","model":"openai/gpt-4o-mini"}` uses `OPENROUTER_API_KEY` with JSON chat completions. Choose a model supporting JSON object output.
 - `{"provider":"openai"}` uses `OPENAI_API_KEY` with [Decisions](https://developers.openai.com/api/docs/guides/decisions/) (`gpt-6-luna`), not ChatGPT login.
 
-Cloud adapters are experimental, not live-tested. Keys must be available to the shell process, not just a terminal. Remote providers receive up to 900 characters of recent transcript plus candidate lines (all pending points in List), never raw audio. Requests may cost money. No automatic fallback. On Error check Quickshell logs, input device, credentials and endpoint. Threshold applies to Ollama, Jev and OpenAI, not OpenRouter.
+Cloud adapters are experimental, not live-tested. Environment keys must be available to the shell process. Remote providers receive up to 900 characters of recent transcript plus candidate lines (all pending points in List), never raw audio. Requests may cost money. No automatic fallback. On Error check Quickshell logs, input device, credentials and endpoint. Threshold applies to Ollama, Jev and OpenAI, not OpenRouter.
 
 ## Features
 

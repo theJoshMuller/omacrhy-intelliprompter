@@ -1,6 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import Quickshell
+import Quickshell.Io
+import QtQuick.Controls
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons as Commons
@@ -35,6 +37,110 @@ ColumnLayout {
   signal monitorSelected(string monitorName)
 
   spacing: 4
+  required property var voiceCommand
+  property string provider: ""
+  property var models: ({})
+  property string notice: ""
+  property string server: ""
+  property bool loading: true
+  property string payload: ""
+
+  function selectProvider(name) {
+    connection.clear()
+    provider = name
+    modelField.text = models[name] || ""
+    connection.text = name === "ollama" ? server : ""
+    notice = name === "ollama" ? "Tests a sample, not your microphone." : "Cloud: test may cost money. Listen sends text, not audio."
+  }
+  onVisibleChanged: {
+    if (!visible) connection.clear()
+    else if (!request.running) {
+      loading = true
+      provider = ""
+      notice = "Loading providers…"
+      request.prepare(); request.running = true
+    }
+  }
+  Process {
+    id: request
+    command: drawer.voiceCommand
+    stdinEnabled: true
+    onStarted: {
+      write(drawer.payload + "\n")
+      drawer.payload = ""
+    }
+    function prepare() {
+      const local = drawer.provider === "ollama"
+      drawer.payload = JSON.stringify(drawer.loading ? {action:"load"} : {
+        action:"save", provider:drawer.provider, model:modelField.text,
+        url:local ? connection.text : "", key:local ? "" : connection.text
+      })
+      if (!local) connection.clear()
+    }
+    stdout: SplitParser {
+      onRead: data => {
+        const result = JSON.parse(data)
+        if (result.error) { drawer.notice = result.error; return }
+        drawer.models = result.models
+        if (result.saved) {
+          if (drawer.provider === "ollama") drawer.server = connection.text
+          drawer.notice = "Connected and saved. Press Listen in Follow or List."
+        } else {
+          drawer.server = result.url
+          drawer.selectProvider(result.provider)
+        }
+      }
+    }
+    onExited: code => { drawer.payload = ""; if (code !== 0) drawer.notice = "Could not start. Check uv and network." }
+  }
+  RowLayout {
+    enabled: !request.running && drawer.provider !== ""
+    Text { text: "Provider"; color: drawer.fg; font.pixelSize: 14 }
+    Repeater {
+      model: ["Ollama", "OpenRouter", "OpenAI", "Jev"]
+      delegate: ControlButton {
+        required property string modelData
+        label: modelData
+        active: drawer.provider === modelData.toLowerCase()
+        onClicked: if (!active) drawer.selectProvider(modelData.toLowerCase())
+      }
+    }
+  }
+  RowLayout {
+    enabled: !request.running && drawer.provider !== ""
+    Text { text: "Model"; color: drawer.fg; font.pixelSize: 14 }
+    TextField {
+      id: modelField
+      Layout.fillWidth: true
+      Layout.preferredHeight: 30
+      Accessible.name: "Model ID"
+      selectByMouse: true
+      onTextEdited: drawer.notice = "Unsaved. Test & save to apply."
+    }
+    ControlButton {
+      label: "Test & save"
+      onClicked: {
+        drawer.loading = false
+        drawer.notice = "Testing…"
+        request.prepare(); request.running = true
+      }
+    }
+  }
+  RowLayout {
+    enabled: !request.running && drawer.provider !== ""
+    Text { text: drawer.provider === "ollama" ? "Server" : "API key"; color: drawer.fg; font.pixelSize: 14 }
+    TextField {
+      id: connection
+      Layout.fillWidth: true
+      Layout.preferredHeight: 30
+      Accessible.name: drawer.provider === "ollama" ? "Ollama URL" : "API key"
+      echoMode: drawer.provider === "ollama" ? TextInput.Normal : TextInput.Password
+      placeholderText: drawer.provider === "ollama" ? "Ollama URL" : "Paste key or leave blank to reuse"
+      selectByMouse: true
+    }
+  }
+  Text { text: drawer.notice; color: drawer.fg; font.pixelSize: 13 }
+  Rectangle { Layout.fillWidth: true; height: 1; color: drawer.fg; opacity: 0.3 }
 
   RowLayout {
     Layout.fillWidth: true

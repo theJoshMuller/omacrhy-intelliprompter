@@ -10,3 +10,16 @@ for phrase, expected in [("Entry costs ten dollars", [0]), ("My cat loves fish",
     assert actual == expected, (phrase, actual)
     print(phrase, actual)
 assert covered(cfg, "Good morning. Open browser", {0:"Open the terminal", 1:"Open the web browser"}) == [1]
+
+# The settings test must not touch the user's actual configuration.
+import tempfile
+import listen
+with tempfile.TemporaryDirectory() as folder:
+    listen.CONFIG = listen.Path(folder) / "settings.json"
+    listen.CONFIG.write_text('{"whisper":"base"}')
+    job = dict(action="save", provider="ollama", model="d1-omni", url=cfg.get("url", "http://127.0.0.1:11434"))
+    assert listen.configure(job).get("saved")
+    saved = listen.CONFIG.read_bytes()
+    assert listen.json.loads(saved)["whisper"] == "base"
+    assert listen.configure(dict(job, url="file:///invalid")).get("error")
+    assert saved == listen.CONFIG.read_bytes()
