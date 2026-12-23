@@ -45,7 +45,7 @@ Item {
     anchors.leftMargin: 12
     anchors.rightMargin: 12
     height: visible ? Math.max(40, warningText.contentHeight + 14) : 0
-    radius: 6
+    radius: Commons.Style.cornerRadius
     color: Qt.rgba(0.95, 0.65, 0.2, 0.18)
     border.width: 1
     border.color: Qt.rgba(0.95, 0.65, 0.2, 0.45)
@@ -110,7 +110,7 @@ Item {
         color: Qt.rgba(editorRoot.fg.r, editorRoot.fg.g, editorRoot.fg.b, 0.06)
         border.width: 1
         border.color: Qt.rgba(editorRoot.borderCol.r, editorRoot.borderCol.g, editorRoot.borderCol.b, 0.35)
-        radius: 8
+        radius: Commons.Style.cornerRadius
       }
       Keys.onEscapePressed: if (!editorRoot.scriptWritePending) editorRoot.cancelRequested()
       Keys.onPressed: function(event) {

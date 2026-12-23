@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import Quickshell
 import Quickshell.Io
-import QtQuick.Controls
+import qs.Ui as Ui
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons as Commons
@@ -96,7 +96,7 @@ ColumnLayout {
   }
   RowLayout {
     enabled: !request.running && Object.keys(drawer.models).length > 0
-    Text { text: "Provider"; color: drawer.fg; font.pixelSize: 14 }
+    Ui.PanelSectionHeader { text: "Provider" }
     Repeater {
       model: ["Ollama", "OpenRouter", "OpenAI", "Jev"]
       delegate: ControlButton {
@@ -111,7 +111,7 @@ ColumnLayout {
     visible: drawer.provider !== ""
     enabled: !request.running
     Text { text: "Model"; color: drawer.fg; font.pixelSize: 14 }
-    TextField {
+    Ui.TextField {
       id: modelField
       Layout.fillWidth: true
       Layout.preferredHeight: 30
@@ -132,18 +132,19 @@ ColumnLayout {
     visible: drawer.provider !== ""
     enabled: !request.running
     Text { text: drawer.provider === "ollama" ? "Server" : "API key"; color: drawer.fg; font.pixelSize: 14 }
-    TextField {
+    Ui.TextField {
       id: connection
       Layout.fillWidth: true
       Layout.preferredHeight: 30
       Accessible.name: drawer.provider === "ollama" ? "Ollama URL" : "API key"
-      echoMode: drawer.provider === "ollama" ? TextInput.Normal : TextInput.Password
+      password: drawer.provider !== "ollama"
       placeholderText: drawer.provider === "ollama" ? "Ollama URL" : "Paste key or leave blank to reuse"
       selectByMouse: true
     }
   }
   Text { text: drawer.notice; color: drawer.fg; font.pixelSize: 13 }
-  Rectangle { Layout.fillWidth: true; height: 1; color: drawer.fg; opacity: 0.3 }
+  Ui.PanelSeparator { Layout.fillWidth: true }
+  Ui.PanelSectionHeader { text: "Display" }
 
   RowLayout {
     Layout.fillWidth: true
@@ -242,21 +243,12 @@ ColumnLayout {
 
   RowLayout {
     spacing: 6
-    ControlButton {
-      label: "Mirror text: " + (active ? "On" : "Off")
-      active: drawer.mirrored
-      onClicked: drawer.toggleMirroredRequested()
-    }
-    ControlButton {
-      label: "Reading guide: " + (active ? "On" : "Off")
-      active: drawer.showGuide
-      onClicked: drawer.toggleGuideRequested()
-    }
-    ControlButton {
-      label: "Hide in capture: " + (active ? "On" : "Off")
-      active: drawer.hideInCapture
-      onClicked: drawer.togglePrivateRequested()
-    }
+    Text { text: "Mirror text"; color: drawer.fg; font.family: Commons.Style.font.family; font.pixelSize: Commons.Style.font.body }
+    Ui.ToggleSwitch { checked: drawer.mirrored; cursorRing: false; Accessible.name: "Mirror text"; onToggled: drawer.toggleMirroredRequested() }
+    Text { text: "Reading guide"; color: drawer.fg; font.family: Commons.Style.font.family; font.pixelSize: Commons.Style.font.body }
+    Ui.ToggleSwitch { checked: drawer.showGuide; cursorRing: false; Accessible.name: "Reading guide"; onToggled: drawer.toggleGuideRequested() }
+    Text { text: "Hide in capture"; color: drawer.fg; font.family: Commons.Style.font.family; font.pixelSize: Commons.Style.font.body }
+    Ui.ToggleSwitch { checked: drawer.hideInCapture; cursorRing: false; Accessible.name: "Hide in capture"; onToggled: drawer.togglePrivateRequested() }
     Item { Layout.fillWidth: true }
 
     Text {

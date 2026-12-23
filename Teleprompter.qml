@@ -6,6 +6,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
+import qs.Ui as Ui
 import qs.Commons as Commons
 import "TeleprompterUtils.js" as Utils
 
@@ -14,7 +15,7 @@ Item {
 
   property var shell: null
   property var manifest: null
-  readonly property string pluginVersion: (manifest && manifest.version) ? String(manifest.version) : "0.1.3"
+  readonly property string pluginVersion: (manifest && manifest.version) ? String(manifest.version) : "0.1.4"
   // Bumped when a setting's default changes so older state files can migrate.
   readonly property int settingsSchemaVersion: 2
 
@@ -1152,10 +1153,10 @@ Item {
     Rectangle {
       id: card
       anchors.fill: parent
-      radius: 16
-      color: Qt.rgba(root.bg.r, root.bg.g, root.bg.b, root.bgOpacity)
+      radius: Commons.Style.cornerRadius
+      color: Qt.rgba(root.bg.r, root.bg.g, root.bg.b, root.settingsOpen || root.editing ? 1 : root.bgOpacity)
       border.width: 1
-      border.color: Qt.rgba(root.borderCol.r, root.borderCol.g, root.borderCol.b, 0.6)
+      border.color: root.borderCol
       clip: true
 
       RowLayout {
@@ -1165,9 +1166,16 @@ Item {
         anchors.right: parent.right
         anchors.margins: 10
         spacing: card.width < 570 ? 3 : 4
-        height: 28
+        height: 32
 
+        Ui.PanelHero {
+          visible: !root.editing && card.width >= 660
+          Layout.preferredWidth: 154
+          title: "Prompter"
+          meta: root.playing ? "Playing" : root.mode === "Timer" ? "Auto scroll" : "Voice · " + root.mode
+        }
         Text {
+          visible: root.editing || card.width < 660
           textFormat: Text.PlainText
           text: root.editing
             ? ("⠿ Edit (" + Utils.wordCount(scriptEditorView.text) + "w)")
@@ -1216,7 +1224,6 @@ Item {
         ControlButton {
           visible: !root.editing
           buttonWidth: 26
-          fontSize: 12
           label: "Settings"
           active: root.settingsOpen
           onClicked: { root.stopPlayback(); root.settingsOpen = !root.settingsOpen }
@@ -1295,72 +1302,17 @@ Item {
           onClicked: root.setSpeed(root.scrollSpeed - root.speedStep)
         }
 
-        // Bound directly to root.scrollSpeed so drag, wheel, and +/- stay in sync.
-        Item {
-          id: speedSlider
+        Ui.PanelSlider {
           visible: !root.editing && root.mode === "Timer"
-          Layout.preferredWidth: 68
-          Layout.preferredHeight: 24
-
-          readonly property real ratio: Utils.clamp((root.scrollSpeed - root.minSpeed) / (root.maxSpeed - root.minSpeed), 0, 1)
-
-          Rectangle {
-            id: track
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.leftMargin: 6
-            anchors.rightMargin: 6
-            height: 4
-            radius: 2
-            color: Qt.rgba(root.fg.r, root.fg.g, root.fg.b, 0.18)
-
-            Rectangle {
-              width: speedSlider.ratio * parent.width
-              height: parent.height
-              radius: 2
-              color: root.accentCol
-            }
-          }
-
-          Rectangle {
-            id: handle
-            width: 12
-            height: 12
-            radius: 6
-            anchors.verticalCenter: parent.verticalCenter
-            x: track.x + speedSlider.ratio * track.width - width / 2
-            color: sliderArea.containsMouse || sliderArea.pressed ? root.accentCol : root.fg
-            scale: sliderArea.pressed ? 1.15 : 1.0
-
-            Behavior on scale {
-              NumberAnimation { duration: Commons.Style.duration(100) }
-            }
-          }
-
-          MouseArea {
-            id: sliderArea
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            preventStealing: true
-
-            function updateFromX(mouseX) {
-              const localX = Utils.clamp(mouseX - track.x, 0, track.width)
-              const frac = track.width > 0 ? (localX / track.width) : 0
-              root.setSpeed(root.minSpeed + frac * (root.maxSpeed - root.minSpeed))
-            }
-
-            onPressed: function(mouse) { updateFromX(mouse.x) }
-            onPositionChanged: function(mouse) {
-              if (pressed) updateFromX(mouse.x)
-            }
-            onWheel: function(wheel) {
-              const delta = wheel.angleDelta.y > 0 ? root.speedStep : -root.speedStep
-              root.setSpeed(root.scrollSpeed + delta)
-              wheel.accepted = true
-            }
-          }
+          Layout.preferredWidth: card.width >= 650 ? 138 : 84
+          minimum: root.minSpeed
+          maximum: root.maxSpeed
+          value: root.scrollSpeed
+          step: root.speedStep
+          integer: true
+          trackColor: Commons.Style.selectedFill
+          onMoved: value => root.setSpeed(value)
+          onReleased: value => root.setSpeed(value)
         }
 
         ControlButton {
@@ -1374,11 +1326,11 @@ Item {
         Text {
           visible: !root.editing && card.width >= 650 && root.mode === "Timer"
           textFormat: Text.PlainText
-          text: Math.round(root.scrollSpeed) + "px/s"
+          text: Math.round(root.scrollSpeed) + " px/s"
           color: Qt.rgba(root.fg.r, root.fg.g, root.fg.b, 0.7)
           font.family: Commons.Style.font.family
           font.pixelSize: 11
-          Layout.preferredWidth: 38
+          Layout.rightMargin: 10
           Layout.alignment: Qt.AlignVCenter
         }
 
@@ -1478,7 +1430,7 @@ Item {
         anchors.leftMargin: 10
         anchors.rightMargin: 14
         height: Math.round(root.fontSize * 1.35) + 8
-        radius: 8
+        radius: Commons.Style.cornerRadius
         color: Qt.rgba(root.accentCol.r, root.accentCol.g, root.accentCol.b, root.playing ? 0.10 : 0.05)
 
         Rectangle {
