@@ -2,15 +2,24 @@
   "schemaVersion": 1,
   "id": "io.github.thejoshmuller.intelliprompter",
   "name": "Intelliprompter",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "author": "theJoshMuller and mebaww",
   "license": "MIT",
   "description": "Floating script, voice follow and talking-point checklist",
   "kinds": [
-    "overlay"
+    "overlay",
+    "bar-widget"
   ],
   "keepLoaded": true,
   "entryPoints": {
-    "overlay": "Teleprompter.qml"
+    "overlay": "Teleprompter.qml",
+    "barWidget": "Launcher.qml"
+  },
+  "barWidget": {
+    "displayName": "Intelliprompter",
+    "description": "Show or hide the teleprompter",
+    "category": "Media",
+    "allowMultiple": false,
+    "defaultSection": "right"
   }
 }

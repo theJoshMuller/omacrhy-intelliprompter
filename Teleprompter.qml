@@ -15,7 +15,7 @@ Item {
 
   property var shell: null
   property var manifest: null
-  readonly property string pluginVersion: (manifest && manifest.version) ? String(manifest.version) : "0.1.4"
+  readonly property string pluginVersion: (manifest && manifest.version) ? String(manifest.version) : "0.1.5"
   // Bumped when a setting's default changes so older state files can migrate.
   readonly property int settingsSchemaVersion: 2
 

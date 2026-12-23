@@ -120,6 +120,8 @@ Note: `omarchy-restart-shell` is recommended after QML edits so Quickshell clear
 
 ## Usage
 
+Click the Intelliprompter icon on the right of the bar to show or hide the overlay. To add it after an upgrade, run `omarchy plugin enable io.github.thejoshmuller.intelliprompter --section right`.
+
 Toggle the overlay with your Hyprland binding (`SUPER + SHIFT + T`) or via IPC:
 
 ```bash
