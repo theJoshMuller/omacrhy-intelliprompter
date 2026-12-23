@@ -14,7 +14,7 @@ Item {
 
   property var shell: null
   property var manifest: null
-  readonly property string pluginVersion: (manifest && manifest.version) ? String(manifest.version) : "0.1.0"
+  readonly property string pluginVersion: (manifest && manifest.version) ? String(manifest.version) : "0.1.1"
   // Bumped when a setting's default changes so older state files can migrate.
   readonly property int settingsSchemaVersion: 2
 
@@ -80,7 +80,7 @@ Item {
   readonly property int stageW: (dragWindow.visible && dragWindow.stageWidth > 0) ? dragWindow.stageWidth : (activeScreen ? activeScreen.width : 1366)
   readonly property int stageH: (dragWindow.visible && dragWindow.stageHeight > 0) ? dragWindow.stageHeight : (activeScreen ? activeScreen.height : 768)
   readonly property int multiScreenExtraHeight: Quickshell.screens.length > 1 ? 28 : 0
-  readonly property int settingsExtraHeight: (!root.editing && root.settingsOpen) ? (68 + multiScreenExtraHeight) : 0
+  readonly property int settingsExtraHeight: (!root.editing && root.settingsOpen) ? (96 + multiScreenExtraHeight) : 0
 
   property int cardW: {
     const availW = Math.max(240, stageW - edgePad * 2)
@@ -1164,14 +1164,14 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.margins: 10
-        spacing: 4
+        spacing: card.width < 570 ? 3 : 4
         height: 28
 
         Text {
           textFormat: Text.PlainText
           text: root.editing
             ? ("⠿ Edit (" + Utils.wordCount(scriptEditorView.text) + "w)")
-            : "⠿ " + root.status
+            : "⠿"
           color: Qt.rgba(root.fg.r, root.fg.g, root.fg.b, 0.7)
           font.family: Commons.Style.font.family
           font.pixelSize: 12
@@ -1179,33 +1179,23 @@ Item {
           Layout.alignment: Qt.AlignVCenter
         }
 
-        Text {
-          visible: !root.editing && card.width >= 650 && root.mode === "Timer"
-          textFormat: Text.PlainText
-          text: {
-            const maxY = Math.max(0, scrollFlick.contentHeight - scrollFlick.height)
-            const remPx = Math.max(0, maxY - scrollFlick.contentY)
-            return "~" + Utils.formatDuration(remPx / Math.max(1, root.scrollSpeed))
-          }
-          color: Qt.rgba(root.fg.r, root.fg.g, root.fg.b, 0.45)
-          font.family: Commons.Style.font.family
-          font.pixelSize: 11
-          Layout.alignment: Qt.AlignVCenter
-        }
-
         Item {
           id: headerDragSpacer
+          Layout.minimumWidth: 16
           Layout.fillWidth: true
           Layout.preferredHeight: 1
         }
 
-        ControlButton {
-          visible: !root.editing
-          buttonWidth: 54
-          label: root.mode
-          onClicked: {
-            root.resetToTop()
-            root.mode = root.mode === "Timer" ? "Follow" : root.mode === "Follow" ? "List" : "Timer"
+        Repeater {
+          model: root.editing ? [] : ["Timer", "Follow", "List"]
+          delegate: ControlButton {
+            required property string modelData
+            label: modelData
+            active: root.mode === modelData
+            onClicked: if (!active) {
+              root.resetToTop()
+              root.mode = modelData
+            }
           }
         }
         ControlButton {
@@ -1216,6 +1206,87 @@ Item {
           onClicked: root.togglePlay()
         }
 
+        ControlButton {
+          visible: !root.editing
+          buttonWidth: 32
+          label: "Reset"
+          onClicked: root.resetToTop()
+        }
+
+        ControlButton {
+          visible: !root.editing
+          buttonWidth: 26
+          fontSize: 12
+          label: "Settings"
+          active: root.settingsOpen
+          onClicked: root.settingsOpen = !root.settingsOpen
+        }
+
+        ControlButton {
+          visible: root.editing
+          enabled: !root.scriptWritePending
+          buttonWidth: 42
+          label: "Clear"
+          onClicked: scriptEditorView.clearEditor()
+        }
+
+        ControlButton {
+          visible: root.editing
+          enabled: !root.scriptWritePending
+          buttonWidth: 48
+          label: "Cancel"
+          onClicked: root.cancelEdit()
+        }
+
+        ControlButton {
+          enabled: !root.scriptWritePending
+          buttonWidth: root.editing && (root.scriptWritePending || root.scriptSaveBlocked || root.scriptSaveNeedsConfirm) ? 68 : 38
+          label: root.editing
+            ? (root.scriptWritePending
+                ? "Saving…"
+                : (root.scriptSaveBlocked
+                    ? "Loading…"
+                    : (root.scriptSaveNeedsConfirm
+                        ? (root.overwriteScriptConfirmed ? "Confirm" : "Save…")
+                        : "Save")))
+            : "Edit script"
+          active: root.editing
+          onClicked: {
+            if (root.editing) root.saveScript(scriptEditorView.text)
+            else root.enterEditMode()
+          }
+        }
+
+        ControlButton {
+          buttonWidth: 22
+          label: "✕"
+          onClicked: root.dismiss()
+        }
+      }
+
+      RowLayout {
+        id: instructions
+        visible: !root.editing
+        anchors.top: controls.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: 12
+        anchors.rightMargin: 12
+        height: 28
+        spacing: 4
+        Text {
+          Layout.fillWidth: true
+          color: root.fg
+          font.family: Commons.Style.font.family
+          font.pixelSize: 13
+          text: root.status === "Error" ? "Could not listen. Check mic and model, then retry."
+              : root.status === "Loading" ? "Starting microphone and speech recognition…"
+              : root.status === "Done" ? "All covered. Reset to start again."
+              : root.status === "Mic" ? "Listening • " + root.done.length + " of " + root.lines.length + " covered"
+              : root.mode === "Follow" ? "One sentence per line. Listen advances as you speak."
+              : root.mode === "List" ? "One topic per line. Listen checks them off in any order."
+              : "Edit script, then press Scroll."
+        }
         ControlButton {
           visible: !root.editing && root.mode === "Timer"
           buttonWidth: 20
@@ -1311,68 +1382,26 @@ Item {
           Layout.alignment: Qt.AlignVCenter
         }
 
-        ControlButton {
-          visible: !root.editing
-          buttonWidth: 32
-          label: "Top"
-          onClicked: root.resetToTop()
-        }
-
-        ControlButton {
-          visible: !root.editing
-          buttonWidth: 26
-          fontSize: 12
-          label: "⚙"
-          active: root.settingsOpen
-          onClicked: root.settingsOpen = !root.settingsOpen
-        }
-
-        ControlButton {
-          visible: root.editing
-          enabled: !root.scriptWritePending
-          buttonWidth: 42
-          label: "Clear"
-          onClicked: scriptEditorView.clearEditor()
-        }
-
-        ControlButton {
-          visible: root.editing
-          enabled: !root.scriptWritePending
-          buttonWidth: 48
-          label: "Cancel"
-          onClicked: root.cancelEdit()
-        }
-
-        ControlButton {
-          enabled: !root.scriptWritePending
-          buttonWidth: root.editing && (root.scriptWritePending || root.scriptSaveBlocked || root.scriptSaveNeedsConfirm) ? 68 : 38
-          label: root.editing
-            ? (root.scriptWritePending
-                ? "Saving…"
-                : (root.scriptSaveBlocked
-                    ? "Loading…"
-                    : (root.scriptSaveNeedsConfirm
-                        ? (root.overwriteScriptConfirmed ? "Confirm" : "Save…")
-                        : "Save")))
-            : "Edit"
-          active: root.editing
-          onClicked: {
-            if (root.editing) root.saveScript(scriptEditorView.text)
-            else root.enterEditMode()
+        Text {
+          visible: !root.editing && card.width >= 650 && root.mode === "Timer"
+          textFormat: Text.PlainText
+          text: {
+            const maxY = Math.max(0, scrollFlick.contentHeight - scrollFlick.height)
+            const remPx = Math.max(0, maxY - scrollFlick.contentY)
+            return "~" + Utils.formatDuration(remPx / Math.max(1, root.scrollSpeed))
           }
+          color: Qt.rgba(root.fg.r, root.fg.g, root.fg.b, 0.45)
+          font.family: Commons.Style.font.family
+          font.pixelSize: 11
+          Layout.alignment: Qt.AlignVCenter
         }
 
-        ControlButton {
-          buttonWidth: 22
-          label: "✕"
-          onClicked: root.dismiss()
-        }
       }
 
       Rectangle {
         id: progressTrack
         visible: !root.editing
-        anchors.top: controls.bottom
+        anchors.top: instructions.bottom
         anchors.topMargin: 4
         anchors.left: parent.left
         anchors.right: parent.right

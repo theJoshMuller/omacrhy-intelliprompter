@@ -43,10 +43,10 @@ ColumnLayout {
     Text {
       textFormat: Text.PlainText
       text: "Size"
-      color: Qt.rgba(drawer.fg.r, drawer.fg.g, drawer.fg.b, 0.55)
+      color: Qt.rgba(drawer.fg.r, drawer.fg.g, drawer.fg.b, 0.85)
       font.family: Commons.Style.font.family
-      font.pixelSize: 10
-      Layout.preferredWidth: 26
+      font.pixelSize: 13
+
     }
 
     Repeater {
@@ -65,11 +65,11 @@ ColumnLayout {
 
     Text {
       textFormat: Text.PlainText
-      text: "Place"
-      color: Qt.rgba(drawer.fg.r, drawer.fg.g, drawer.fg.b, 0.55)
+      text: "Position"
+      color: Qt.rgba(drawer.fg.r, drawer.fg.g, drawer.fg.b, 0.85)
       font.family: Commons.Style.font.family
-      font.pixelSize: 10
-      Layout.preferredWidth: 28
+      font.pixelSize: 13
+
     }
 
     Repeater {
@@ -94,10 +94,10 @@ ColumnLayout {
     Text {
       textFormat: Text.PlainText
       text: "Text"
-      color: Qt.rgba(drawer.fg.r, drawer.fg.g, drawer.fg.b, 0.55)
+      color: Qt.rgba(drawer.fg.r, drawer.fg.g, drawer.fg.b, 0.85)
       font.family: Commons.Style.font.family
-      font.pixelSize: 10
-      Layout.preferredWidth: 26
+      font.pixelSize: 13
+
     }
 
     ControlButton { buttonWidth: 26; label: "A-"; onClicked: drawer.fontSizeDelta(-2) }
@@ -106,9 +106,9 @@ ColumnLayout {
       text: drawer.fontSize + "px"
       color: Qt.rgba(drawer.fg.r, drawer.fg.g, drawer.fg.b, 0.75)
       font.family: Commons.Style.font.family
-      font.pixelSize: 10
+      font.pixelSize: 13
       horizontalAlignment: Text.AlignHCenter
-      Layout.preferredWidth: 28
+
     }
     ControlButton { buttonWidth: 26; label: "A+"; onClicked: drawer.fontSizeDelta(2) }
 
@@ -116,51 +116,47 @@ ColumnLayout {
 
     Text {
       textFormat: Text.PlainText
-      text: "Bg"
-      color: Qt.rgba(drawer.fg.r, drawer.fg.g, drawer.fg.b, 0.55)
+      text: "Opacity"
+      color: Qt.rgba(drawer.fg.r, drawer.fg.g, drawer.fg.b, 0.85)
       font.family: Commons.Style.font.family
-      font.pixelSize: 10
+      font.pixelSize: 13
     }
     ControlButton { buttonWidth: 36; label: Math.round(drawer.bgOpacity * 100) + "%"; onClicked: drawer.cycleOpacityRequested() }
 
-    Item { Layout.preferredWidth: 6 }
-
     ControlButton {
-      buttonWidth: 34
-      label: "3s"
+      label: "3s delay: " + (active ? "On" : "Off")
       active: drawer.countdownEnabled
       onClicked: drawer.toggleCountdownRequested()
     }
+    Item { Layout.fillWidth: true }
+  }
 
+  RowLayout {
+    spacing: 6
     ControlButton {
-      buttonWidth: 44
-      label: "Mirror"
+      label: "Mirror text: " + (active ? "On" : "Off")
       active: drawer.mirrored
       onClicked: drawer.toggleMirroredRequested()
     }
-
     ControlButton {
-      buttonWidth: 40
-      label: "Guide"
+      label: "Reading guide: " + (active ? "On" : "Off")
       active: drawer.showGuide
       onClicked: drawer.toggleGuideRequested()
     }
-
     ControlButton {
-      buttonWidth: 46
-      label: "Private"
+      label: "Hide in capture: " + (active ? "On" : "Off")
       active: drawer.hideInCapture
       onClicked: drawer.togglePrivateRequested()
     }
-
     Item { Layout.fillWidth: true }
 
     Text {
       textFormat: Text.PlainText
+      visible: drawer.width > 600
       text: "v" + drawer.pluginVersion
       color: Qt.rgba(drawer.fg.r, drawer.fg.g, drawer.fg.b, 0.4)
       font.family: Commons.Style.font.family
-      font.pixelSize: 10
+      font.pixelSize: 13
     }
   }
 
@@ -171,11 +167,11 @@ ColumnLayout {
 
     Text {
       textFormat: Text.PlainText
-      text: "Disp"
-      color: Qt.rgba(drawer.fg.r, drawer.fg.g, drawer.fg.b, 0.55)
+      text: "Display"
+      color: Qt.rgba(drawer.fg.r, drawer.fg.g, drawer.fg.b, 0.85)
       font.family: Commons.Style.font.family
-      font.pixelSize: 10
-      Layout.preferredWidth: 26
+      font.pixelSize: 13
+
     }
 
     ControlButton {

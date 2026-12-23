@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.thejoshmuller.intelliprompter",
   "name": "Intelliprompter",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "theJoshMuller and mebaww",
   "license": "MIT",
   "description": "Floating script, voice follow and talking-point checklist",

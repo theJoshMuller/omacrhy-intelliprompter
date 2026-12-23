@@ -2,7 +2,7 @@
 
 Based on [Mebaww’s MIT overlay](https://github.com/Mebaww/omarchy-teleprompter/tree/8df26f86905fd5f3aa023320e6f30519ff6857ec) and inspired by [TypeSafe’s Jev cookbook](https://docs.typesafe.ai/cookbooks/intelliprompter). Not submitted to the catalog.
 
-Click **Edit** and enter one short sentence or talking point per line. Click the mode button to cycle:
+Click **Edit script**, type or paste your text, then **Save**. Use one short sentence or talking point per line. Choose a mode in the top row:
 
 - **Timer**: conventional continuous scroll. No microphone, Python or network.
 - **Follow**: press Listen. Completed lines move off the top in order; tangents should hold position. This is cue-by-cue, not word tracking.
@@ -34,7 +34,7 @@ Cloud adapters are experimental, not live-tested. Keys must be available to the 
 * **Speed control**: Adjustable from `2 px/s` to `100 px/s` (default `18 px/s`, `2 px/s` step) using the `-` and `+` buttons, clicking or dragging the slider, or scrolling the mouse wheel over the slider.
 * **Tap to play or pause**: Click anywhere on the script body to toggle scrolling. Pressing play at the end of the script automatically restarts from the top.
 * **Progress and ETA**: Thin progress bar below the header plus a remaining time estimate (displayed when card width is at least `570 px`).
-* **3 second countdown**: Optional `3 -> 2 -> 1` countdown before scrolling begins (`3s` toggle in the settings drawer).
+* **3 second countdown**: Optional `3 -> 2 -> 1` countdown before scrolling begins (`3s delay` toggle in the settings drawer).
 
 ### Layout, Size, and Placement
 * **Drag to move**: Drag the header bar to place the overlay anywhere on the active monitor. Input is handled in static full screen layer shell coordinates (`Region` mask) to prevent Wayland drag flicker.
@@ -55,8 +55,8 @@ Cloud adapters are experimental, not live-tested. Keys must be available to the 
 * **Typography and opacity**:
   * Adjust font size (`12` to `36 px`, default `20 px`) via `A-` and `A+` in the settings drawer or `Ctrl+Wheel` over the script.
   * Adjust background opacity (`35%` to `98%`, default `88%`) via the opacity cycle button (`92%`, `75%`, `58%`) or `Alt+Wheel` over the script.
-* **Reading guide**: Subtle highlight band and accent bar marking the active reading line (`Guide` toggle).
-* **Mirror mode**: Horizontal text flip for physical beam splitter teleprompters (`Mirror` toggle).
+* **Reading guide**: Subtle highlight band and accent bar marking the active reading line (`Reading guide` toggle).
+* **Mirror mode**: Horizontal text flip for physical beam splitter teleprompters (`Mirror text` toggle).
 * **Inline script editor**: Switch to edit mode with live word count, `Clear`, `Cancel` (`Esc`), and `Save` (`Ctrl+S` or `Ctrl+Enter`). The editor stays open with an error if the write fails, so a full disk or permission problem never looks like a successful save. Saving an empty editor clears the script file.
 * **Large files stay safe**: Only the first `128 KiB` of a script is read and displayed. If the original file is larger, a warning appears in the editor and `Save` requires a second confirmation before replacing the file, so unseen text is never discarded silently. The editor also waits for the current script read to finish and requires confirmation if the file could not be read, timed out, changed on disk while editing, or is not valid text (invalid UTF-8 or NUL bytes). Saves are atomic: a failed write keeps the original file. Scripts entered in the editor are capped at the same limit.
 * **Persistent state**:
@@ -64,10 +64,10 @@ Cloud adapters are experimental, not live-tested. Keys must be available to the 
   * Settings file: `~/.local/state/omarchy/intelliprompter-settings.json` (auto saved with a `300 ms` debounce). Settings larger than `64 KiB`, unreadable, or with invalid field types are ignored.
 
 ### Screen Share Privacy
-* **`Private` is off by default**, so the overlay is captured normally. Turn it on in the settings drawer when you want Hyprland to black it out during screenshots or screen sharing.
-* **Private fails closed**: The overlay stays hidden until settings finish loading, and an unreadable, oversized, corrupt, or type-invalid settings file keeps `Private` enabled rather than exposing the script.
-* When `Private` is on, the overlay uses `WlrLayershell.namespace: "omarchy-intelliprompter"` on the `Overlay` layer; when off it uses `"omarchy-intelliprompter-visible"`.
-* With a matching Hyprland layer rule in `~/.config/hypr/hyprland.lua` (`no_screen_share = true` for `^omarchy-intelliprompter$`), Hyprland redacts only the teleprompter card during full screen capture while `Private` is enabled, and shows the overlay normally when `Private` is off.
+* **`Hide in capture` is off by default**, so the overlay is captured normally. Turn it on in the settings drawer when you want Hyprland to black it out during screenshots or screen sharing.
+* **Private fails closed**: The overlay stays hidden until settings finish loading, and an unreadable, oversized, corrupt, or type-invalid settings file keeps `Hide in capture` enabled rather than exposing the script.
+* When `Hide in capture` is on, the overlay uses `WlrLayershell.namespace: "omarchy-intelliprompter"` on the `Overlay` layer; when off it uses `"omarchy-intelliprompter-visible"`.
+* With a matching Hyprland layer rule in `~/.config/hypr/hyprland.lua` (`no_screen_share = true` for `^omarchy-intelliprompter$`), Hyprland redacts only the teleprompter card during full screen capture while `Hide in capture` is enabled, and shows the overlay normally when `Hide in capture` is off.
 * Stock Hyprland cannot omit the overlay entirely: `no_screen_share` always paints an opaque black rectangle over the layer bounds. To keep the overlay visible to you without a black box in the capture, use window capture (`OMARCHY_SCREENRECORD_USE_PORTAL=true` or OBS window capture), a capture region outside the teleprompter, or a second monitor via `Disp`.
 
 ## Dependencies
@@ -93,7 +93,7 @@ omarchy plugin enable io.github.thejoshmuller.intelliprompter
 omarchy-restart-shell
 ```
 
-Optional Hyprland layer rule in `~/.config/hypr/hyprland.lua` to hide the overlay from screen sharing and recordings when `Private` is enabled:
+Optional Hyprland layer rule in `~/.config/hypr/hyprland.lua` to hide the overlay from screen sharing and recordings when `Hide in capture` is enabled:
 
 ```lua
 hl.layer_rule({

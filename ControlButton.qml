@@ -10,13 +10,16 @@ Rectangle {
   property string label: ""
   property bool active: false
   property int buttonWidth: 44
-  property int fontSize: 11
+  property int fontSize: 13
   readonly property color fgColor: Commons.Color.menu.text
   readonly property color accentColor: Commons.Color.accent !== undefined ? Commons.Color.accent : "#89b4fa"
 
   signal clicked()
 
-  Layout.preferredWidth: buttonWidth
+  Layout.minimumWidth: Math.max(buttonWidth, Math.ceil(caption.implicitWidth) + 10)
+  Accessible.role: Accessible.Button
+  Accessible.name: label
+  Accessible.onPressAction: clicked()
   Layout.preferredHeight: 24
   radius: 6
   opacity: btn.enabled ? 1.0 : 0.55
@@ -25,7 +28,7 @@ Rectangle {
       return Qt.rgba(btn.fgColor.r, btn.fgColor.g, btn.fgColor.b, 0.22)
     }
     if (btn.active) {
-      return Qt.rgba(btn.accentColor.r, btn.accentColor.g, btn.accentColor.b, btnArea.containsMouse ? 0.36 : 0.28)
+      return Qt.rgba(btn.accentColor.r, btn.accentColor.g, btn.accentColor.b, btnArea.containsMouse ? 0.52 : 0.42)
     }
     return Qt.rgba(btn.fgColor.r, btn.fgColor.g, btn.fgColor.b, btnArea.containsMouse ? 0.16 : 0.10)
   }
@@ -36,9 +39,8 @@ Rectangle {
 
   Text {
     anchors.centerIn: parent
-    width: Math.min(implicitWidth, parent.width - 6)
+    id: caption
     horizontalAlignment: Text.AlignHCenter
-    elide: Text.ElideRight
     textFormat: Text.PlainText
     text: btn.label
     color: btn.fgColor
