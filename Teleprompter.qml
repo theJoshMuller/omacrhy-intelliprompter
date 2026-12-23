@@ -14,7 +14,7 @@ Item {
 
   property var shell: null
   property var manifest: null
-  readonly property string pluginVersion: (manifest && manifest.version) ? String(manifest.version) : "0.1.2"
+  readonly property string pluginVersion: (manifest && manifest.version) ? String(manifest.version) : "0.1.3"
   // Bumped when a setting's default changes so older state files can migrate.
   readonly property int settingsSchemaVersion: 2
 
@@ -192,6 +192,7 @@ Item {
     onExited: function(code) {
       if (!root.playing || root.mode === "Timer") return
       root.stopPlayback()
+      if (code === 78) { root.settingsOpen = true; return }
       root.status = code === 0 && root.done.length === root.lines.length ? "Done" : "Error"
     }
   }

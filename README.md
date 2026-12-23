@@ -12,7 +12,11 @@ Pause stops capture and retains checks. Reset or switch modes to start over. Rev
 
 ## Voice setup
 
-Install `uv` and PipeWire (`pw-record`). Run `ollama pull d1-omni` with an Ollama server supporting `/v1/systemone`. Verify with `python check.py` (optional server URL argument). The first Listen downloads Python dependencies and Whisper base. Wait for **Mic** before speaking. English, CPU int8, 2.5-second blocks. Audio stays in RAM on this machine. After provisioning, localhost Ollama needs no account. Use short lines: Follow looks ahead three cues and resets its context after advancing. Split words at block boundaries may be missed.
+Timer works immediately. No voice provider is selected on first launch. Follow or List → Listen opens Settings until you choose one.
+
+For voice, install `uv` and PipeWire (`pw-record`). **Only for local Ollama:** run `ollama pull d1-omni` with an Ollama server supporting `/v1/systemone`. Verify with `python check.py` (optional server URL argument).
+
+Settings loads Python dependencies; first configured Listen downloads Whisper base. Wait for **Listening** before speaking. English, CPU int8, 2.5-second blocks. Audio stays in RAM on this machine. After provisioning, localhost Ollama needs no account. Use short lines: Follow looks ahead three cues and resets its context after advancing. Split words at block boundaries may be missed.
 
 In **Settings**, choose Ollama, OpenRouter, OpenAI or Jev. Edit the model ID and server URL or paste your API key. **Test & save** sends a short synthetic sample (may incur a charge), never your mic or script. Only a passing result changes the provider. Use Follow or List → Listen. Keys go to the desktop keyring via `secret-tool` (Arch: `libsecret`); leave blank to reuse a saved key or environment variable.
 

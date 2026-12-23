@@ -22,7 +22,7 @@ def post(url, body, key=None):
 
 
 def covered(cfg, text, items):
-    provider = cfg.get("provider", "ollama")
+    provider = cfg["provider"]
     threshold = float(cfg.get("threshold", .80))
     if not 0 < threshold <= 1:
         raise ValueError("threshold")
@@ -114,9 +114,10 @@ def configure(job):
     try:
         original = CONFIG.read_bytes() if CONFIG.exists() else None
         cfg = json.loads(original) if original is not None else {}
-        current = cfg.get("provider", "ollama")
+        current = cfg.get("provider", "")
         models = {**DEFAULTS, **cfg.get("models", {})}
-        models[current] = cfg.get("model", models[current])
+        if current:
+            models[current] = cfg.get("model", models[current])
         if job["action"] == "load":
             return dict(provider=current, models=models, url=cfg.get("url", "http://127.0.0.1:11434"))
         provider = job["provider"]
@@ -160,9 +161,11 @@ def main():
     if "action" in job:
         print(json.dumps(configure(job)))
         return
-    from faster_whisper import WhisperModel
     cfg = json.loads(CONFIG.read_text()) if CONFIG.exists() else {}
-    credential(cfg.get("provider", "ollama"))
+    if not cfg.get("provider"):
+        sys.exit(78)  # No voice setup: open Settings before loading Whisper or the mic.
+    credential(cfg["provider"])
+    from faster_whisper import WhisperModel
     model = WhisperModel(cfg.get("whisper", "base"), device="cpu", compute_type="int8", cpu_threads=4)
     pending = dict(enumerate(job["lines"]))
     for i in job["done"]:

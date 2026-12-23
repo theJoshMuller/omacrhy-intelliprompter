@@ -87,14 +87,15 @@ ColumnLayout {
           drawer.notice = "Connected and saved. Press Listen in Follow or List."
         } else {
           drawer.server = result.url
-          drawer.selectProvider(result.provider)
+          if (result.provider) drawer.selectProvider(result.provider)
+          else drawer.notice = "Choose a provider for Follow and List. Timer needs none."
         }
       }
     }
     onExited: code => { drawer.payload = ""; if (code !== 0) drawer.notice = "Could not start. Check uv and network." }
   }
   RowLayout {
-    enabled: !request.running && drawer.provider !== ""
+    enabled: !request.running && Object.keys(drawer.models).length > 0
     Text { text: "Provider"; color: drawer.fg; font.pixelSize: 14 }
     Repeater {
       model: ["Ollama", "OpenRouter", "OpenAI", "Jev"]
@@ -107,7 +108,8 @@ ColumnLayout {
     }
   }
   RowLayout {
-    enabled: !request.running && drawer.provider !== ""
+    visible: drawer.provider !== ""
+    enabled: !request.running
     Text { text: "Model"; color: drawer.fg; font.pixelSize: 14 }
     TextField {
       id: modelField
@@ -127,7 +129,8 @@ ColumnLayout {
     }
   }
   RowLayout {
-    enabled: !request.running && drawer.provider !== ""
+    visible: drawer.provider !== ""
+    enabled: !request.running
     Text { text: drawer.provider === "ollama" ? "Server" : "API key"; color: drawer.fg; font.pixelSize: 14 }
     TextField {
       id: connection
